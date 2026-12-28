@@ -7,7 +7,7 @@ import {
 } from 'lucide-react'
 import { Area, AreaChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { format, isWithinInterval, startOfMonth, endOfMonth, startOfYear, endOfYear, subMonths } from 'date-fns'
-import type { AppData, Receivable, Reminder, SavingsEntry, SavingsTarget, Transaction } from './types'
+import type { AppData, Profile, Receivable, Reminder, SavingsEntry, SavingsTarget, Transaction } from './types'
 import pp1 from './assets/profile-default/pp-1-kreator.png'
 import pp2 from './assets/profile-default/pp-2-hijab.png'
 import pp3 from './assets/profile-default/pp-3-kucing.png'
@@ -143,6 +143,15 @@ function App() {
     { label: 'Profile' as Page, icon: UserRound },
     { label: 'Settings' as Page, icon: SettingsIcon },
   ]
+
+  const finishProfileSetup = (profile: Profile) => {
+    updateData({ ...data, profile })
+    notify('Profil berhasil dibuat')
+  }
+
+  if (!data.profile.setupComplete) {
+    return <ProfileSetup onComplete={finishProfileSetup} />
+  }
 
   return (
     <div className="app-shell">
@@ -812,7 +821,7 @@ function ProfilePage({ data, updateData, notify }: { data: AppData; updateData: 
   const [showLegendaryClue, setShowLegendaryClue] = useState(false)
 
   const save = () => {
-    updateData({ ...data, profile })
+    updateData({ ...data, profile: { ...profile, setupComplete: true } })
     notify('Profil berhasil diperbarui')
   }
 
@@ -880,6 +889,65 @@ function ProfilePage({ data, updateData, notify }: { data: AppData; updateData: 
         <div className="profile-save-actions"><button className="primary-button" onClick={save}>Simpan Profil</button></div>
       </article>
     </section>
+  )
+}
+
+function ProfileSetup({ onComplete }: { onComplete: (profile: Profile) => void }) {
+  const [name, setName] = useState('')
+  const [occupation, setOccupation] = useState('')
+  const [avatarId, setAvatarId] = useState('pp-1-kreator')
+  const [error, setError] = useState('')
+
+  const submit = (event: React.FormEvent) => {
+    event.preventDefault()
+    const trimmedName = name.trim()
+    if (!trimmedName) {
+      setError('Masukkan nama untuk melanjutkan.')
+      return
+    }
+    onComplete({
+      name: trimmedName,
+      occupation: occupation.trim(),
+      avatarId,
+      legendaryUnlocked: false,
+      setupComplete: true,
+    })
+  }
+
+  return (
+    <main className="profile-setup-page">
+      <section className="profile-setup-card">
+        <div className="brand-mark"><span /></div>
+        <span className="eyebrow">SELAMAT DATANG DI FINORA</span>
+        <h1>Buat profilmu</h1>
+        <p className="profile-setup-intro">Siapkan profil singkat sebelum mulai mencatat keuangan.</p>
+        <form onSubmit={submit}>
+          <label>Nama<input autoFocus required maxLength={60} value={name} onChange={(event) => { setName(event.target.value); setError('') }} placeholder="Nama kamu" /></label>
+          <label>Profesi atau status <span className="optional-label">Opsional</span><input maxLength={60} value={occupation} onChange={(event) => setOccupation(event.target.value)} placeholder="Contoh: Freelancer" /></label>
+          <div className="setup-avatar-field">
+            <span className="setup-field-title">Pilih foto profil</span>
+            <div className="setup-avatar-grid">
+              {profilePhotos.filter((photo) => !photo.legendary).map((photo) => (
+                <button
+                  type="button"
+                  className={`setup-avatar-option ${avatarId === photo.id ? 'selected' : ''}`}
+                  key={photo.id}
+                  onClick={() => setAvatarId(photo.id)}
+                  aria-label={`Pilih foto ${photo.name}`}
+                  title={photo.name}
+                >
+                  <img src={photo.src} alt="" />
+                  {avatarId === photo.id && <span>✓</span>}
+                </button>
+              ))}
+            </div>
+          </div>
+          {error && <p className="setup-error" role="alert">{error}</p>}
+          <button className="primary-button setup-submit" type="submit"><UserRound size={17} /> Buat Profil</button>
+        </form>
+        <p className="profile-privacy-note"><ShieldCheck size={14} /> Profil dan data keuangan tersimpan hanya di browser ini.</p>
+      </section>
+    </main>
   )
 }
 

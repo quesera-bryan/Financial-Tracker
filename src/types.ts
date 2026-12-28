@@ -53,6 +53,7 @@ export interface Profile {
   occupation: string
   avatarId: string
   legendaryUnlocked: boolean
+  setupComplete: boolean
 }
 
 export interface Receivable {
