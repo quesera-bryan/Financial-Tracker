@@ -1,6 +1,7 @@
 import type { AppData } from './types'
 
-const STORAGE_KEY = 'personal-finance-tracker-v1'
+const STORAGE_KEY = 'personal-finance-tracker-v2'
+const LEGACY_STORAGE_KEY = 'personal-finance-tracker-v1'
 
 export const defaultCategories = [
   { id: 'needs', name: 'Kebutuhan Pokok', allocationPercentage: 60, color: '#F5D547', icon: 'House' },
@@ -10,23 +11,10 @@ export const defaultCategories = [
   { id: 'savings', name: 'Tabungan', allocationPercentage: 10, color: '#FB7185', icon: 'PiggyBank' },
 ]
 
-const now = new Date()
-const date = (day: number) => new Date(now.getFullYear(), now.getMonth(), day).toISOString()
-
 export const defaultData: AppData = {
-  transactions: [
-    { id: crypto.randomUUID(), date: date(1), type: 'income', description: 'Gaji Bulanan', categoryId: 'income', accountId: 'bca', amount: 12500000, notes: '', createdAt: date(1), updatedAt: date(1) },
-    { id: crypto.randomUUID(), date: date(3), type: 'expense', description: 'Belanja Bulanan', categoryId: 'needs', accountId: 'bca', amount: 1850000, notes: 'Supermarket', createdAt: date(3), updatedAt: date(3) },
-    { id: crypto.randomUUID(), date: date(5), type: 'expense', description: 'Sewa Apartemen', categoryId: 'needs', accountId: 'bca', amount: 3500000, notes: 'Pembayaran bulanan', createdAt: date(5), updatedAt: date(5) },
-    { id: crypto.randomUUID(), date: date(8), type: 'expense', description: 'Dinner Bareng Teman', categoryId: 'lifestyle', accountId: 'jago', amount: 425000, notes: '', createdAt: date(8), updatedAt: date(8) },
-    { id: crypto.randomUUID(), date: date(10), type: 'expense', description: 'Langganan Aplikasi', categoryId: 'lifestyle', accountId: 'jago', amount: 249000, notes: 'Creative tools', createdAt: date(10), updatedAt: date(10) },
-    { id: crypto.randomUUID(), date: date(12), type: 'expense', description: 'Setor Dana Darurat', categoryId: 'emergency', accountId: 'seabank', amount: 1500000, notes: '', createdAt: date(12), updatedAt: date(12) },
-  ],
+  transactions: [],
   categories: defaultCategories,
-  savings: [
-    { id: crypto.randomUUID(), date: date(12), category: 'Emergency Fund', amount: 1500000, accountId: 'seabank', notes: 'Setoran bulanan' },
-    { id: crypto.randomUUID(), date: date(1), category: 'Savings', amount: 1000000, accountId: 'bca', notes: 'Dana liburan' },
-  ],
+  savings: [],
   accounts: [
     { id: 'bca', name: 'BCA', type: 'Bank' },
     { id: 'bni', name: 'BNI', type: 'Bank' },
@@ -42,7 +30,7 @@ export const defaultData: AppData = {
     currency: 'IDR',
     dateFormat: 'DD/MM/YYYY',
     theme: 'dark',
-    initialBalance: 18500000,
+    initialBalance: 0,
     budgetConfiguration: defaultCategories,
     overspendingThreshold: 80,
     dailyReminderEnabled: true,
@@ -61,6 +49,7 @@ export const defaultData: AppData = {
 
 export function loadData(): AppData {
   try {
+    localStorage.removeItem(LEGACY_STORAGE_KEY)
     const raw = localStorage.getItem(STORAGE_KEY)
     if (!raw) return structuredClone(defaultData)
     const parsed = JSON.parse(raw)
@@ -98,6 +87,7 @@ export function saveData(data: AppData) {
 }
 
 export function resetData() {
+  localStorage.removeItem(LEGACY_STORAGE_KEY)
   localStorage.removeItem(STORAGE_KEY)
   return structuredClone(defaultData)
 }
