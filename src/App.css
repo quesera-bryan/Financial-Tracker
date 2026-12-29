@@ -439,3 +439,23 @@ main { min-width: 0; }
   .profile-setup-card { border-radius: 18px; }
   .setup-avatar-grid { grid-template-columns: repeat(4, minmax(0,1fr)); }
 }
+
+@media (max-width: 960px) {
+  .profile-layout { grid-template-columns: minmax(0, 1fr); }
+  .profile-card-content {
+    display: grid;
+    grid-template-columns: 82px minmax(0, 1fr);
+    align-items: center;
+    column-gap: 16px;
+    min-width: 0;
+  }
+  .profile-card-content .profile-large-button { grid-row: 1 / span 2; }
+  .profile-card-content > span { color: var(--muted); font-size: 12px; min-width: 0; overflow-wrap: anywhere; }
+  .profile-card h2 { min-width: 0; overflow-wrap: anywhere; }
+  .profile-card > .easter-clue { margin: 0 0 0 auto; }
+}
+
+@media (max-width: 760px) {
+  .profile-card { display: block; }
+  .profile-card > .easter-clue { max-width: none; margin: 12px 0 0; }
+}
